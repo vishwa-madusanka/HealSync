@@ -66,6 +66,15 @@
         android:textSize="18sp"
         android:textStyle="bold"
         android:layout_marginTop="16dp"/>
+
+
+    <com.github.mikephil.charting.charts.LineChart
+        android:id="@+id/moodChart"
+        android:layout_width="match_parent"
+        android:layout_height="150dp"
+        android:layout_marginTop="8dp"/>
+
+
     <com.google.android.material.switchmaterial.SwitchMaterial
         android:id="@+id/reminderSwitch"
         android:layout_width="match_parent"

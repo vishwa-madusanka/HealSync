@@ -14,6 +14,12 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.google.android.material.switchmaterial.SwitchMaterial
 import java.util.concurrent.TimeUnit
+import android.graphics.Color
+import com.github.mikephil.charting.charts.LineChart
+import com.github.mikephil.charting.data.Entry
+import com.github.mikephil.charting.data.LineData
+import com.github.mikephil.charting.data.LineDataSet
+import java.util.Calendar
 
 class MainActivity : AppCompatActivity() {
 
@@ -24,6 +30,7 @@ class MainActivity : AppCompatActivity() {
     private var habitList = mutableListOf<Habit>()
 
     private lateinit var reminderSwitch: SwitchMaterial
+    private lateinit var moodChart: LineChart
 
     // --- Mood Journal Properties ---
     private lateinit var moodsRecyclerView: RecyclerView
@@ -55,6 +62,7 @@ class MainActivity : AppCompatActivity() {
         setupMoodRecyclerView()
         setupEmojiListeners()
         setupReminderSwitch()
+        setupMoodChart()
     }
 
     // --- Habit Tracker Functions ---
@@ -128,6 +136,7 @@ class MainActivity : AppCompatActivity() {
         moodList.add(newMood)
         saveMoodData()
         moodAdapter.updateMoods(moodList)
+        setupMoodChart()
         Toast.makeText(this, "Mood logged!", Toast.LENGTH_SHORT).show()
     }
 
@@ -161,5 +170,62 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, "Hydration reminders disabled.", Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    private fun setupMoodChart() {
+        moodChart = findViewById(R.id.moodChart)
+        val moods = DataStore.getMoods(this)
+
+        // Step 1: Filter moods to only include the last 7 days
+        val sevenDaysAgo = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -7) }.timeInMillis
+        val recentMoods = moods.filter { it.timestamp >= sevenDaysAgo }
+
+        if (recentMoods.isEmpty()) {
+            moodChart.clear() // Clear the chart if there is no recent data
+            moodChart.invalidate() // Refresh to show an empty chart
+            return
+        }
+
+        // Step 2: Convert emojis to numerical values for charting
+        // We group moods by day and calculate the average mood for that day.
+        val entries = recentMoods
+            .groupBy {
+                // This groups all moods by the day they were recorded
+                val cal = Calendar.getInstance().apply { timeInMillis = it.timestamp }
+                cal.get(Calendar.DAY_OF_YEAR)
+            }
+            .map { (_, moodsOnDay) ->
+                // For each day, calculate the average mood value
+                val averageMoodValue = moodsOnDay.map {
+                    when (it.emoji) {
+                        "🤩" -> 5f // Excited
+                        "😄" -> 4f // Happy
+                        "😐" -> 3f // Neutral
+                        "😔" -> 2f // Sad
+                        "😫" -> 1f // Stressed
+                        else -> 0f
+                    }
+                }.average().toFloat()
+
+                // Create a chart entry (X value = date, Y value = mood score)
+                Entry(moodsOnDay.first().timestamp.toFloat(), averageMoodValue)
+            }
+            .sortedBy { it.x } // Sort entries by date
+
+        // Step 3: Create and style the dataset
+        val dataSet = LineDataSet(entries, "Mood Trend")
+        dataSet.color = Color.MAGENTA
+        dataSet.valueTextColor = Color.BLACK
+        dataSet.setCircleColor(Color.MAGENTA)
+        dataSet.lineWidth = 2f
+
+        // Step 4: Configure the chart's overall appearance
+        moodChart.data = LineData(dataSet)
+        moodChart.description.text = "Mood over last 7 days"
+        moodChart.xAxis.isEnabled = false // Hiding X-axis labels for simplicity
+        moodChart.axisLeft.axisMaximum = 5.5f // Setting Y-axis range
+        moodChart.axisLeft.axisMinimum = 0.5f
+        moodChart.axisRight.isEnabled = false // Hiding the right-side Y-axis
+        moodChart.invalidate() // Refresh the chart to display the data
     }
 }

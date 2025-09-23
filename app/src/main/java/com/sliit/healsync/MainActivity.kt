@@ -10,6 +10,10 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import com.google.android.material.switchmaterial.SwitchMaterial
+import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
 
@@ -18,6 +22,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var addHabitButton: Button
     private lateinit var habitAdapter: HabitAdapter
     private var habitList = mutableListOf<Habit>()
+
+    private lateinit var reminderSwitch: SwitchMaterial
 
     // --- Mood Journal Properties ---
     private lateinit var moodsRecyclerView: RecyclerView
@@ -48,6 +54,7 @@ class MainActivity : AppCompatActivity() {
         moodList = DataStore.getMoods(this)
         setupMoodRecyclerView()
         setupEmojiListeners()
+        setupReminderSwitch()
     }
 
     // --- Habit Tracker Functions ---
@@ -126,5 +133,33 @@ class MainActivity : AppCompatActivity() {
 
     private fun saveMoodData() {
         DataStore.saveMoods(this, moodList)
+    }
+
+    private fun setupReminderSwitch() {
+        reminderSwitch = findViewById(R.id.reminderSwitch)
+
+        // Load the saved state and set the switch accordingly
+        reminderSwitch.isChecked = DataStore.getReminderState(this)
+
+        reminderSwitch.setOnCheckedChangeListener { _, isChecked ->
+            DataStore.saveReminderState(this, isChecked) // Save the new state
+            if (isChecked) {
+                // If the switch is turned ON, schedule the reminder
+                val reminderRequest = PeriodicWorkRequestBuilder<WaterReminderWorker>(
+                    2, TimeUnit.HOURS // Repeat every 2 hours
+                ).build()
+
+                WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+                    "WaterReminderWork",
+                    androidx.work.ExistingPeriodicWorkPolicy.KEEP,
+                    reminderRequest
+                )
+                Toast.makeText(this, "Hydration reminders enabled!", Toast.LENGTH_SHORT).show()
+            } else {
+                // If the switch is turned OFF, cancel the reminder
+                WorkManager.getInstance(this).cancelUniqueWork("WaterReminderWork")
+                Toast.makeText(this, "Hydration reminders disabled.", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 }

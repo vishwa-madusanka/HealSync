@@ -7,6 +7,7 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 
 object DataStore {
+    private const val REMINDER_KEY = "reminder_key"
 
     private const val PREFS_NAME = "WellnessAppPrefs"
     private const val HABITS_KEY = "habits_key"
@@ -51,4 +52,15 @@ object DataStore {
             mutableListOf()
         }
     }
+
+    fun saveReminderState(context: Context, isEnabled: Boolean) {
+        val editor = getPreferences(context).edit()
+        editor.putBoolean(REMINDER_KEY, isEnabled)
+        editor.apply()
+    }
+
+    fun getReminderState(context: Context): Boolean {
+        return getPreferences(context).getBoolean(REMINDER_KEY, false)
+    }
+
 }

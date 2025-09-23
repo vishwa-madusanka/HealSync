@@ -9,4 +9,5 @@
     <string name="emoji_sad">😔</string>
     <string name="emoji_stressed">😫</string>
     <string name="emoji_excited">🤩</string>
+    <string name="share_latest_mood">Share Latest Mood</string>
 </resources>

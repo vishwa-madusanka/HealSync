@@ -1,9 +1,11 @@
 package com.sliit.healsync
 
-
+import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -12,27 +14,22 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import com.google.android.material.switchmaterial.SwitchMaterial
-import java.util.concurrent.TimeUnit
-import android.graphics.Color
 import com.github.mikephil.charting.charts.LineChart
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
+import com.google.android.material.switchmaterial.SwitchMaterial
 import java.util.Calendar
+import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
 
-    // --- Habit Tracker Properties ---
+    // --- Properties for all features ---
     private lateinit var habitsRecyclerView: RecyclerView
     private lateinit var addHabitButton: Button
     private lateinit var habitAdapter: HabitAdapter
     private var habitList = mutableListOf<Habit>()
 
-    private lateinit var reminderSwitch: SwitchMaterial
-    private lateinit var moodChart: LineChart
-
-    // --- Mood Journal Properties ---
     private lateinit var moodsRecyclerView: RecyclerView
     private lateinit var moodAdapter: MoodAdapter
     private var moodList = mutableListOf<MoodEntry>()
@@ -42,30 +39,41 @@ class MainActivity : AppCompatActivity() {
     private lateinit var emojiStressed: TextView
     private lateinit var emojiExcited: TextView
 
+    private lateinit var reminderSwitch: SwitchMaterial
+    private lateinit var moodChart: LineChart
+    private lateinit var shareMoodButton: Button
+    private lateinit var clearHistoryButton: ImageButton
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        val toolbar: androidx.appcompat.widget.Toolbar = findViewById(R.id.toolbar)
+        setSupportActionBar(toolbar)
 
         // --- Habit Tracker Setup ---
         habitsRecyclerView = findViewById(R.id.habitsRecyclerView)
         addHabitButton = findViewById(R.id.addHabitButton)
         habitList = DataStore.getHabits(this)
         setupHabitRecyclerView()
-        addHabitButton.setOnClickListener {
-            showAddHabitDialog()
-        }
+        addHabitButton.setOnClickListener { showAddHabitDialog() }
 
         // --- Mood Journal Setup ---
         moodsRecyclerView = findViewById(R.id.moodsRecyclerView)
         moodList = DataStore.getMoods(this)
+        moodList.sortByDescending { it.timestamp }
         setupMoodRecyclerView()
         setupEmojiListeners()
-        setupReminderSwitch()
         setupMoodChart()
+        setupShareButton()
+        setupReminderSwitch()
+
+        clearHistoryButton = findViewById(R.id.clearHistoryButton)
+        clearHistoryButton.setOnClickListener { showClearHistoryConfirmationDialog() }
     }
 
-    // --- Habit Tracker Functions ---
+    // --- All other functions ---
+
     private fun setupHabitRecyclerView() {
         habitAdapter = HabitAdapter(
             habitList,
@@ -74,10 +82,15 @@ class MainActivity : AppCompatActivity() {
                 saveHabitData()
             },
             onDeleteClicked = { habit ->
-                habitList.remove(habit)
-                saveHabitData() // Save the updated list
-                habitAdapter.notifyDataSetChanged() // Directly notify the adapter to refresh
-            }
+                if (habit.isCompleted) {
+                    Toast.makeText(this, "Cannot delete a completed habit.", Toast.LENGTH_SHORT).show()
+                } else {
+                    habitList.remove(habit)
+                    saveHabitData()
+                    habitAdapter.notifyDataSetChanged()
+                }
+            },
+            onHabitTextClicked = { habit -> showEditHabitDialog(habit) }
         )
         habitsRecyclerView.adapter = habitAdapter
         habitsRecyclerView.layoutManager = LinearLayoutManager(this)
@@ -89,14 +102,32 @@ class MainActivity : AppCompatActivity() {
         val input = EditText(this)
         input.hint = "e.g., Meditate for 10 minutes"
         builder.setView(input)
-
         builder.setPositiveButton("Add") { dialog, _ ->
             val habitName = input.text.toString()
             if (habitName.isNotBlank()) {
                 val newHabit = Habit(name = habitName)
                 habitList.add(newHabit)
-                saveHabitData() // Save the updated list
-                habitAdapter.notifyDataSetChanged() // Directly notify the adapter to refresh
+                saveHabitData()
+                habitAdapter.notifyDataSetChanged()
+            }
+            dialog.dismiss()
+        }
+        builder.setNegativeButton("Cancel") { dialog, _ -> dialog.cancel() }
+        builder.show()
+    }
+
+    private fun showEditHabitDialog(habit: Habit) {
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle("Edit Habit")
+        val input = EditText(this)
+        input.setText(habit.name)
+        builder.setView(input)
+        builder.setPositiveButton("Save") { dialog, _ ->
+            val newHabitName = input.text.toString()
+            if (newHabitName.isNotBlank()) {
+                habit.name = newHabitName
+                saveHabitData()
+                habitAdapter.notifyDataSetChanged()
             }
             dialog.dismiss()
         }
@@ -108,12 +139,10 @@ class MainActivity : AppCompatActivity() {
         DataStore.saveHabits(this, habitList)
     }
 
-    // --- Mood Journal Functions ---
     private fun setupMoodRecyclerView() {
         moodAdapter = MoodAdapter(moodList)
         moodsRecyclerView.adapter = moodAdapter
         moodsRecyclerView.layoutManager = LinearLayoutManager(this)
-        moodAdapter.updateMoods(moodList) // Initial load
     }
 
     private fun setupEmojiListeners() {
@@ -134,8 +163,9 @@ class MainActivity : AppCompatActivity() {
         val emoji = emojiView.text.toString()
         val newMood = MoodEntry(emoji = emoji)
         moodList.add(newMood)
+        moodList.sortByDescending { it.timestamp }
         saveMoodData()
-        moodAdapter.updateMoods(moodList)
+        moodAdapter.notifyDataSetChanged() // Force refresh
         setupMoodChart()
         Toast.makeText(this, "Mood logged!", Toast.LENGTH_SHORT).show()
     }
@@ -144,18 +174,31 @@ class MainActivity : AppCompatActivity() {
         DataStore.saveMoods(this, moodList)
     }
 
+    private fun showClearHistoryConfirmationDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Clear History")
+            .setMessage("Are you sure you want to delete all mood history? This action cannot be undone.")
+            .setPositiveButton("Delete") { _, _ ->
+                moodList.clear()
+                saveMoodData()
+                moodAdapter.notifyDataSetChanged() // Force refresh
+                setupMoodChart()
+                Toast.makeText(this, "Mood history cleared.", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    // ... all other functions like setupReminderSwitch, setupMoodChart, setupShareButton ...
     private fun setupReminderSwitch() {
         reminderSwitch = findViewById(R.id.reminderSwitch)
-
-        // Load the saved state and set the switch accordingly
         reminderSwitch.isChecked = DataStore.getReminderState(this)
 
         reminderSwitch.setOnCheckedChangeListener { _, isChecked ->
-            DataStore.saveReminderState(this, isChecked) // Save the new state
+            DataStore.saveReminderState(this, isChecked)
             if (isChecked) {
-                // If the switch is turned ON, schedule the reminder
                 val reminderRequest = PeriodicWorkRequestBuilder<WaterReminderWorker>(
-                    2, TimeUnit.HOURS // Repeat every 2 hours
+                    2, TimeUnit.HOURS
                 ).build()
 
                 WorkManager.getInstance(this).enqueueUniquePeriodicWork(
@@ -165,7 +208,6 @@ class MainActivity : AppCompatActivity() {
                 )
                 Toast.makeText(this, "Hydration reminders enabled!", Toast.LENGTH_SHORT).show()
             } else {
-                // If the switch is turned OFF, cancel the reminder
                 WorkManager.getInstance(this).cancelUniqueWork("WaterReminderWork")
                 Toast.makeText(this, "Hydration reminders disabled.", Toast.LENGTH_SHORT).show()
             }
@@ -175,57 +217,90 @@ class MainActivity : AppCompatActivity() {
     private fun setupMoodChart() {
         moodChart = findViewById(R.id.moodChart)
         val moods = DataStore.getMoods(this)
+        moodChart.setNoDataText("No mood data from the last 7 days.")
+        moodChart.setNoDataTextColor(Color.GRAY)
 
-        // Step 1: Filter moods to only include the last 7 days
         val sevenDaysAgo = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -7) }.timeInMillis
         val recentMoods = moods.filter { it.timestamp >= sevenDaysAgo }
 
         if (recentMoods.isEmpty()) {
-            moodChart.clear() // Clear the chart if there is no recent data
-            moodChart.invalidate() // Refresh to show an empty chart
+            moodChart.clear()
+            moodChart.invalidate()
             return
         }
 
-        // Step 2: Convert emojis to numerical values for charting
-        // We group moods by day and calculate the average mood for that day.
         val entries = recentMoods
             .groupBy {
-                // This groups all moods by the day they were recorded
                 val cal = Calendar.getInstance().apply { timeInMillis = it.timestamp }
                 cal.get(Calendar.DAY_OF_YEAR)
             }
             .map { (_, moodsOnDay) ->
-                // For each day, calculate the average mood value
                 val averageMoodValue = moodsOnDay.map {
                     when (it.emoji) {
-                        "🤩" -> 5f // Excited
-                        "😄" -> 4f // Happy
-                        "😐" -> 3f // Neutral
-                        "😔" -> 2f // Sad
-                        "😫" -> 1f // Stressed
+                        "🤩" -> 5f; "😄" -> 4f; "😐" -> 3f; "😔" -> 2f; "😫" -> 1f
                         else -> 0f
                     }
                 }.average().toFloat()
-
-                // Create a chart entry (X value = date, Y value = mood score)
-                Entry(moodsOnDay.first().timestamp.toFloat(), averageMoodValue)
+                val cal = Calendar.getInstance().apply { timeInMillis = moodsOnDay.first().timestamp }
+                Entry(cal.get(Calendar.DAY_OF_MONTH).toFloat(), averageMoodValue)
             }
-            .sortedBy { it.x } // Sort entries by date
+            .distinctBy { it.x }
+            .sortedBy { it.x }
 
-        // Step 3: Create and style the dataset
         val dataSet = LineDataSet(entries, "Mood Trend")
-        dataSet.color = Color.MAGENTA
-        dataSet.valueTextColor = Color.BLACK
-        dataSet.setCircleColor(Color.MAGENTA)
-        dataSet.lineWidth = 2f
+        dataSet.mode = LineDataSet.Mode.CUBIC_BEZIER
+        dataSet.setDrawFilled(true)
+        dataSet.fillColor = Color.parseColor("#9966BB6A")
+        dataSet.color = Color.parseColor("#2E7D32")
+        dataSet.setCircleColor(Color.parseColor("#2E7D32"))
+        dataSet.lineWidth = 2.5f
+        dataSet.circleRadius = 4f
+        dataSet.setDrawValues(false)
 
-        // Step 4: Configure the chart's overall appearance
+        val xAxis = moodChart.xAxis
+        xAxis.position = com.github.mikephil.charting.components.XAxis.XAxisPosition.BOTTOM
+        xAxis.granularity = 1f
+        xAxis.setDrawGridLines(false)
+        xAxis.valueFormatter = object : com.github.mikephil.charting.formatter.ValueFormatter() {
+            private val sdf = java.text.SimpleDateFormat("MMM dd", java.util.Locale.getDefault())
+            override fun getAxisLabel(value: Float, axis: com.github.mikephil.charting.components.AxisBase?): String {
+                val originalTimestamp = recentMoods.find {
+                    val cal = Calendar.getInstance().apply { timeInMillis = it.timestamp }
+                    cal.get(Calendar.DAY_OF_MONTH).toFloat() == value
+                }?.timestamp ?: return ""
+                return sdf.format(java.util.Date(originalTimestamp))
+            }
+        }
+
+        val yAxisLeft = moodChart.axisLeft
+        yAxisLeft.axisMaximum = 5.5f
+        yAxisLeft.axisMinimum = 0.5f
+        yAxisLeft.setDrawGridLines(true)
+
+        moodChart.axisRight.isEnabled = false
+        moodChart.description.isEnabled = false
+        moodChart.legend.isEnabled = false
+
         moodChart.data = LineData(dataSet)
-        moodChart.description.text = "Mood over last 7 days"
-        moodChart.xAxis.isEnabled = false // Hiding X-axis labels for simplicity
-        moodChart.axisLeft.axisMaximum = 5.5f // Setting Y-axis range
-        moodChart.axisLeft.axisMinimum = 0.5f
-        moodChart.axisRight.isEnabled = false // Hiding the right-side Y-axis
-        moodChart.invalidate() // Refresh the chart to display the data
+        moodChart.invalidate()
+    }
+
+    private fun setupShareButton() {
+        shareMoodButton = findViewById(R.id.shareMoodButton)
+        shareMoodButton.setOnClickListener {
+            val latestMood = moodList.firstOrNull()
+            if (latestMood != null) {
+                val shareText = "I'm feeling ${latestMood.emoji} today! #HealSync"
+                val sendIntent = Intent().apply {
+                    action = Intent.ACTION_SEND
+                    putExtra(Intent.EXTRA_TEXT, shareText)
+                    type = "text/plain"
+                }
+                val shareIntent = Intent.createChooser(sendIntent, "Share Your Mood")
+                startActivity(shareIntent)
+            } else {
+                Toast.makeText(this, "No mood logged yet to share.", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 }

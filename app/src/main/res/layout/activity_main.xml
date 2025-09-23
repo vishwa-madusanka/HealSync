@@ -1,95 +1,141 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp"
     tools:context="com.sliit.healsync.MainActivity">
 
-    <TextView
-        android:id="@+id/titleTextView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/daily_habits_title"
-        android:textSize="24sp"
-        android:textStyle="bold" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/habitsRecyclerView"
+    <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        tools:listitem="@layout/item_habit" />
+        android:layout_height="wrap_content">
 
-    <Button
-        android:id="@+id/addHabitButton"
-        style="@style/Widget.AppCompat.Button.Colored"
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:title="@string/app_name"
+            app:titleTextColor="@color/white" />
+
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/add_new_habit" />
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="?android:attr/listDivider"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="16dp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/how_are_you_feeling"
-        android:textSize="24sp"
-        android:textStyle="bold" />
+            <TextView
+                android:id="@+id/titleTextView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/daily_habits_title"
+                android:textSize="24sp"
+                android:textStyle="bold" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginTop="8dp"
-        android:gravity="center">
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/habitsRecyclerView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                tools:listitem="@layout/item_habit" />
 
-        <TextView android:id="@+id/emojiHappy" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="😄" android:textSize="40sp" android:padding="8dp" android:clickable="true" android:focusable="true"/>
-        <TextView android:id="@+id/emojiNeutral" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="😐" android:textSize="40sp" android:padding="8dp" android:clickable="true" android:focusable="true"/>
-        <TextView android:id="@+id/emojiSad" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="😔" android:textSize="40sp" android:padding="8dp" android:clickable="true" android:focusable="true"/>
-        <TextView android:id="@+id/emojiStressed" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="😫" android:textSize="40sp" android:padding="8dp" android:clickable="true" android:focusable="true"/>
-        <TextView android:id="@+id/emojiExcited" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🤩" android:textSize="40sp" android:padding="8dp" android:clickable="true" android:focusable="true"/>
+            <Button
+                android:id="@+id/addHabitButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/add_new_habit" />
 
-    </LinearLayout>
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="?android:attr/listDivider"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="16dp" />
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/mood_history"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:layout_marginTop="16dp"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/how_are_you_feeling"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="8dp"
+                android:gravity="center">
+
+                <TextView android:id="@+id/emojiHappy" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/emoji_happy" android:textSize="40sp" android:padding="8dp" android:clickable="true" android:focusable="true"/>
+                <TextView android:id="@+id/emojiNeutral" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/emoji_neutral" android:textSize="40sp" android:padding="8dp" android:clickable="true" android:focusable="true"/>
+                <TextView android:id="@+id/emojiSad" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/emoji_sad" android:textSize="40sp" android:padding="8dp" android:clickable="true" android:focusable="true"/>
+                <TextView android:id="@+id/emojiStressed" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/emoji_stressed" android:textSize="40sp" android:padding="8dp" android:clickable="true" android:focusable="true"/>
+                <TextView android:id="@+id/emojiExcited" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/emoji_excited" android:textSize="40sp" android:padding="8dp" android:clickable="true" android:focusable="true"/>
+
+            </LinearLayout>
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/reminderSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Enable Hydration Reminders"
+                android:textSize="16sp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/mood_history"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:layout_marginTop="16dp"/>
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
 
 
-    <com.github.mikephil.charting.charts.LineChart
-        android:id="@+id/moodChart"
-        android:layout_width="match_parent"
-        android:layout_height="150dp"
-        android:layout_marginTop="8dp"/>
+                <ImageButton
+                    android:id="@+id/clearHistoryButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:src="@android:drawable/ic_menu_delete"
+                    android:contentDescription="Clear Mood History"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"/>
 
+            </RelativeLayout>
 
-    <com.google.android.material.switchmaterial.SwitchMaterial
-        android:id="@+id/reminderSwitch"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Enable Hydration Reminders"
-        android:textSize="16sp"/>
+            <com.github.mikephil.charting.charts.LineChart
+                android:id="@+id/moodChart"
+                android:layout_width="match_parent"
+                android:layout_height="150dp"
+                android:layout_marginTop="8dp"/>
 
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/moodsRecyclerView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                tools:listitem="@layout/item_mood" />
 
+            <Button
+                android:id="@+id/shareMoodButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:text="@string/share_latest_mood" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/moodsRecyclerView"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        tools:listitem="@layout/item_mood" />
-
-</LinearLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

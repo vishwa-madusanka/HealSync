@@ -8,7 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import java.text.SimpleDateFormat
 import java.util.*
 
-class MoodAdapter(private var moods: List<MoodEntry>) : RecyclerView.Adapter<MoodAdapter.MoodViewHolder>() {
+class MoodAdapter(private val moods: MutableList<MoodEntry>) : RecyclerView.Adapter<MoodAdapter.MoodViewHolder>() {
 
     class MoodViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val emojiTextView: TextView = itemView.findViewById(R.id.moodEmojiTextView)
@@ -28,9 +28,4 @@ class MoodAdapter(private var moods: List<MoodEntry>) : RecyclerView.Adapter<Moo
     }
 
     override fun getItemCount() = moods.size
-
-    fun updateMoods(newMoods: List<MoodEntry>) {
-        moods = newMoods.sortedByDescending { it.timestamp }
-        notifyDataSetChanged()
-    }
 }

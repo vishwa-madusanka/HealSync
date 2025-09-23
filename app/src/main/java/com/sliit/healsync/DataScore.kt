@@ -1,0 +1,54 @@
+package com.sliit.healsync
+
+
+import android.content.Context
+import android.content.SharedPreferences
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+
+object DataStore {
+
+    private const val PREFS_NAME = "WellnessAppPrefs"
+    private const val HABITS_KEY = "habits_key"
+    private const val MOODS_KEY = "moods_key"
+
+    private fun getPreferences(context: Context): SharedPreferences {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    }
+
+    // --- Habit Functions ---
+    fun saveHabits(context: Context, habits: List<Habit>) {
+        val editor = getPreferences(context).edit()
+        val json = Gson().toJson(habits)
+        editor.putString(HABITS_KEY, json)
+        editor.apply()
+    }
+
+    fun getHabits(context: Context): MutableList<Habit> {
+        val json = getPreferences(context).getString(HABITS_KEY, null)
+        return if (json != null) {
+            val type = object : TypeToken<MutableList<Habit>>() {}.type
+            Gson().fromJson(json, type)
+        } else {
+            mutableListOf()
+        }
+    }
+
+    // --- Mood Functions ---
+    fun saveMoods(context: Context, moods: List<MoodEntry>) {
+        val editor = getPreferences(context).edit()
+        val json = Gson().toJson(moods)
+        editor.putString(MOODS_KEY, json)
+        editor.apply()
+    }
+
+    fun getMoods(context: Context): MutableList<MoodEntry> {
+        val json = getPreferences(context).getString(MOODS_KEY, null)
+        return if (json != null) {
+            val type = object : TypeToken<MutableList<MoodEntry>>() {}.type
+            Gson().fromJson(json, type)
+        } else {
+            mutableListOf()
+        }
+    }
+}

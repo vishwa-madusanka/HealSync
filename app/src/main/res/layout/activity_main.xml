@@ -1,19 +1,77 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".MainActivity">
+    android:orientation="vertical"
+    android:padding="16dp"
+    tools:context="com.sliit.healsync.MainActivity">
+
+    <TextView
+        android:id="@+id/titleTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/daily_habits_title"
+        android:textSize="24sp"
+        android:textStyle="bold" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/habitsRecyclerView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        tools:listitem="@layout/item_habit" />
+
+    <Button
+        android:id="@+id/addHabitButton"
+        style="@style/Widget.AppCompat.Button.Colored"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/add_new_habit" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?android:attr/listDivider"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="16dp" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Hello World!"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:text="@string/how_are_you_feeling"
+        android:textSize="24sp"
+        android:textStyle="bold" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="8dp"
+        android:gravity="center">
+
+        <TextView android:id="@+id/emojiHappy" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="😄" android:textSize="40sp" android:padding="8dp" android:clickable="true" android:focusable="true"/>
+        <TextView android:id="@+id/emojiNeutral" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="😐" android:textSize="40sp" android:padding="8dp" android:clickable="true" android:focusable="true"/>
+        <TextView android:id="@+id/emojiSad" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="😔" android:textSize="40sp" android:padding="8dp" android:clickable="true" android:focusable="true"/>
+        <TextView android:id="@+id/emojiStressed" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="😫" android:textSize="40sp" android:padding="8dp" android:clickable="true" android:focusable="true"/>
+        <TextView android:id="@+id/emojiExcited" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🤩" android:textSize="40sp" android:padding="8dp" android:clickable="true" android:focusable="true"/>
+
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/mood_history"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:layout_marginTop="16dp"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/moodsRecyclerView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        tools:listitem="@layout/item_mood" />
+
+</LinearLayout>

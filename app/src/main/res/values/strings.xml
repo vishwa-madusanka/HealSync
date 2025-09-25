@@ -10,4 +10,6 @@
     <string name="emoji_stressed">😫</string>
     <string name="emoji_excited">🤩</string>
     <string name="share_latest_mood">Share Latest Mood</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>

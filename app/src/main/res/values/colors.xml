@@ -2,5 +2,13 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="primary">#2E7D32</color> <color name="primary_variant">#1B5E20</color> <color name="secondary">#66BB6A</color> <color name="background">#F5F5F5</color> <color name="text_primary">#212121</color> <color name="text_secondary">#757575</color>
+
+    <color name="primary">#7B8FF3</color>
+    <color name="primary_dark">#6A7EE8</color>
+    <color name="background">#FFFFFF</color>
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#757575</color>
+    <color name="auth_background_dark">#1D274D</color>
+    <color name="auth_button_purple">#8A9CFE</color>
+    <color name="auth_background_light">#F3F5F9</color>
 </resources>

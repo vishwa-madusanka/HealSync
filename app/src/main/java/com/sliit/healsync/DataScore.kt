@@ -13,6 +13,11 @@ object DataStore {
     private const val HABITS_KEY = "habits_key"
     private const val MOODS_KEY = "moods_key"
 
+    private const val USER_EMAIL_KEY = "user_email_key"
+    private const val USER_PASSWORD_KEY = "user_password_key"
+
+    private const val LOGGED_IN_KEY = "logged_in_key"
+
     private fun getPreferences(context: Context): SharedPreferences {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     }
@@ -61,6 +66,31 @@ object DataStore {
 
     fun getReminderState(context: Context): Boolean {
         return getPreferences(context).getBoolean(REMINDER_KEY, false)
+    }
+
+    // --- User Functions ---
+    fun saveUser(context: Context, email: String, password: String) {
+        val editor = getPreferences(context).edit()
+        editor.putString(USER_EMAIL_KEY, email)
+        editor.putString(USER_PASSWORD_KEY, password)
+        editor.apply()
+    }
+    fun getUserEmail(context: Context): String? {
+        return getPreferences(context).getString(USER_EMAIL_KEY, null)
+    }
+
+    fun getUserPassword(context: Context): String? {
+        return getPreferences(context).getString(USER_PASSWORD_KEY, null)
+    }
+
+    fun setLoggedInState(context: Context, isLoggedIn: Boolean) {
+        val editor = getPreferences(context).edit()
+        editor.putBoolean(LOGGED_IN_KEY, isLoggedIn)
+        editor.apply()
+    }
+
+    fun getLoggedInState(context: Context): Boolean {
+        return getPreferences(context).getBoolean(LOGGED_IN_KEY, false)
     }
 
 }
